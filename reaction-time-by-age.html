@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reaction Time by Age — Typical Ranges and What Yours Means</title><meta name="description" content="How simple visual reaction time typically changes with age, practical ranges by age band, and a tool to interpret your own 5-round average.">
+<link rel="canonical" href="https://skrdylan0001.github.io/reaction-time-by-age.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"At what age is reaction time fastest?","acceptedAnswer":{"@type":"Answer","text":"Simple visual reaction time typically peaks in the late teens to twenties and slows gradually after that, though sleep, practice and device delay often matter more than age on any given day."}}]}</script>
+<style>body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:#101418;color:#eef2f5;line-height:1.55}
+main{max-width:720px;margin:0 auto;padding:28px 18px 48px}h1{font-size:2rem;margin:.2em 0}.lede{color:#b9c6d2}
+#pad{min-height:300px;border-radius:18px;background:#3a4652;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;font-size:1.6rem;font-weight:650;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;text-align:center;padding:20px}
+#pad small{font-size:.95rem;font-weight:400;color:#dbe5ee}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat{background:#1a222b;border:1px solid #2a3642;border-radius:12px;padding:12px;text-align:center}.stat b{display:block;font-size:1.25rem}
+button{background:#2f81f7;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:1rem;cursor:pointer}
+nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:28px;padding-top:18px;border-top:1px solid #2a3642}nav a{color:#8ab4ff}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #2a3642;padding:9px 11px;text-align:left}th{background:#1a222b}
+.note{background:#1a222b;border-left:4px solid #2f81f7;padding:12px 14px;border-radius:8px}</style></head>
+<body><main><h1>Reaction Time by Age</h1>
+<p class="lede">Simple reaction speed — see a signal, tap — generally peaks in the late teens and twenties, then slows gradually. The table below gives practical ranges for a browser tap test like ours. They are orientation bands, not medical norms: your screen and input device add delay that no age table can remove.</p>
+<table><tr><th>Age band</th><th>Typical 5-round average*</th><th>Reading</th></tr>
+<tr><td>Teens</td><td>~200–260 ms</td><td>Fast raw speed; scores swing a lot with attention.</td></tr>
+<tr><td>20s</td><td>~200–270 ms</td><td>Usually the peak decade for simple visual reaction.</td></tr>
+<tr><td>30s</td><td>~210–280 ms</td><td>Slight slowing; experience compensates in real tasks.</td></tr>
+<tr><td>40s</td><td>~220–300 ms</td><td>Gradual change, still heavily sleep-dependent.</td></tr>
+<tr><td>50s</td><td>~230–320 ms</td><td>Choice and anticipation matter more than raw tap speed.</td></tr>
+<tr><td>60+</td><td>~250–350 ms</td><td>Wide individual variation; staying active helps.</td></tr></table>
+<p>*Bands assume a responsive screen and a focused run. A 60&nbsp;Hz display alone can add up to ~17&nbsp;ms, so compare yourself on the same device over time rather than against the table to the millisecond.</p>
+<h2>Interpret your own average</h2>
+<p><label>Your age <input id="age" type="number" min="8" max="99" value="30" style="width:70px"></label>
+<label>Your 5-round average (ms) <input id="ms" type="number" min="80" max="900" value="250" style="width:90px"></label>
+<button id="go">Interpret</button></p>
+<p id="out" class="note" aria-live="polite">Run the <a href="/">5-round test</a> first, then enter your average here.</p>
+<h2>Why age is not the whole story</h2>
+<p>Three things routinely outweigh a decade of ageing: a short night of sleep, an unfamiliar or laggy device, and distraction during the run. That is why a rested 45-year-old on a 120&nbsp;Hz phone often beats a tired 22-year-old on an old laptop. If you track yourself, log sleep and device next to the score — see <a href="/average-reaction-time.html">how to read your average</a> and the <a href="/improve-reaction-time.html">one-week practice plan</a>.</p>
+<h2>Simple vs choice reaction</h2>
+<p>This page is about simple reaction: one signal, one response. Real life — driving, sport, games — usually asks you to choose between responses, which is slower and ages differently. Try the <a href="/choice-reaction-time.html">4-choice reaction test</a> to feel the gap.</p>
+<script>
+const bands=[[19,200,260],[29,200,270],[39,210,280],[49,220,300],[59,230,320],[99,250,350]];
+document.getElementById('go').onclick=()=>{const a=+document.getElementById('age').value,m=+document.getElementById('ms').value;
+const b=bands.find(x=>a<=x[0])||bands[5];const out=document.getElementById('out');
+if(!a||!m){out.textContent='Enter both your age and your average.';return}
+out.textContent=m<b[1]?m+' ms is faster than the typical band for your age ('+b[1]+'–'+b[2]+' ms) on this kind of test. Check you were not anticipating the green, then retest to confirm.'
+:m<=b[2]?m+' ms sits inside the typical band for your age ('+b[1]+'–'+b[2]+' ms). Day-to-day swings of 20–30 ms are normal.'
+:m+' ms is above the typical band for your age ('+b[1]+'–'+b[2]+' ms). Before reading into it, retest rested, focused, and on the same device — sleep and display delay are the usual culprits.'};
+</script><nav><a href="/">Reaction test</a><a href="/average-reaction-time.html">Average reaction time</a><a href="/reaction-time-by-age.html">Reaction time by age</a><a href="/choice-reaction-time.html">Choice reaction test</a><a href="/improve-reaction-time.html">Improve your time</a><a href="/how-to-play.html">How to play</a><a href="/faq.html">FAQ</a></nav></main></body></html>
