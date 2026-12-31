@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input Lag vs Reaction Time — How Much Is Your Device?</title><meta name="description" content="Your reaction score includes your device's delay. Frame-time and polling tables for 60–360Hz displays and 125–8000Hz mice, plus a calculator for your setup's added lag.">
+<link rel="canonical" href="https://skrdylan0001.github.io/input-lag-vs-reaction-time.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Input Lag vs Reaction Time","author":{"@type":"Organization","name":"Reaction Tap"}}</script>
+<style>body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:#101418;color:#eef2f5;line-height:1.55}
+main{max-width:720px;margin:0 auto;padding:28px 18px 48px}h1{font-size:2rem;margin:.2em 0}.lede{color:#b9c6d2}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat{background:#1a222b;border:1px solid #2a3642;border-radius:12px;padding:12px;text-align:center}.stat b{display:block;font-size:1.25rem}
+button{background:#2f81f7;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:1rem;cursor:pointer}
+select,input{background:#1a222b;color:#eef2f5;border:1px solid #2a3642;border-radius:8px;padding:8px;font-size:1rem}
+label{display:block;margin:12px 0 4px}
+nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:28px;padding-top:18px;border-top:1px solid #2a3642}nav a{color:#8ab4ff}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #2a3642;padding:9px 11px;text-align:left}th{background:#1a222b}
+.note{background:#1a222b;border-left:4px solid #2f81f7;padding:12px 14px;border-radius:8px}</style></head>
+<body><main><h1>Input Lag vs Reaction Time</h1>
+<p class="lede">A 250&nbsp;ms score is not 250&nbsp;ms of you. It is you plus every delay in the chain: the display waiting to show the green panel, the panel changing color, your mouse or touchscreen reporting the tap, and the browser noticing. Two people with identical brains can score 30&nbsp;ms apart on different hardware.</p>
+<h2>The two delays you can compute exactly</h2>
+<p>Refresh rate and polling rate produce hard numbers. A display can only show a new frame once per refresh interval, so on average you wait half an interval before the signal is even visible. The same logic applies to a mouse reporting clicks: on average half a polling interval passes before your tap is sent.</p>
+<table><tr><th>Display</th><th>Frame interval</th><th>Average wait to see signal</th></tr>
+<tr><td>60 Hz</td><td>16.7 ms</td><td>~8.3 ms</td></tr>
+<tr><td>120 Hz</td><td>8.3 ms</td><td>~4.2 ms</td></tr>
+<tr><td>144 Hz</td><td>6.9 ms</td><td>~3.5 ms</td></tr>
+<tr><td>240 Hz</td><td>4.2 ms</td><td>~2.1 ms</td></tr>
+<tr><td>360 Hz</td><td>2.8 ms</td><td>~1.4 ms</td></tr></table>
+<table><tr><th>Mouse polling</th><th>Report interval</th><th>Average wait to send tap</th></tr>
+<tr><td>125 Hz (office mouse / many Bluetooth)</td><td>8.0 ms</td><td>~4.0 ms</td></tr>
+<tr><td>500 Hz</td><td>2.0 ms</td><td>~1.0 ms</td></tr>
+<tr><td>1000 Hz (gaming standard)</td><td>1.0 ms</td><td>~0.5 ms</td></tr>
+<tr><td>8000 Hz</td><td>0.125 ms</td><td>~0.06 ms</td></tr></table>
+<h2>Estimate your setup's added lag</h2>
+<label>Display refresh <select id="hz"><option>60</option><option>75</option><option>120</option><option selected>144</option><option>165</option><option>240</option><option>360</option></select> Hz</label>
+<label>Mouse / touch polling <select id="poll"><option>125</option><option>250</option><option>500</option><option selected>1000</option><option>4000</option><option>8000</option></select> Hz</label>
+<label>Extra display processing lag (TVs often 20–60 ms, gaming monitors 1–5 ms) <input id="extra" type="number" value="3" min="0" max="200"> ms</label>
+<p><button id="calc">Calculate</button></p>
+<div class="stats"><div class="stat"><span>See-signal wait</span><b id="see">—</b></div><div class="stat"><span>Send-tap wait</span><b id="send">—</b></div><div class="stat"><span>Total added (avg)</span><b id="total">—</b></div></div>
+<p id="verdict" aria-live="polite"></p>
+<p class="note">This covers only the computable parts. Panel pixel response, browser event handling, and touch-controller filtering add more, which is why the same person often scores faster with a mouse than with a touchscreen. Treat your score as "you + this device" and only compare like with like — or subtract the estimate above for a rough device-free number.</p>
+<p>Run the <a href="/">visual reaction test</a> before and after changing one variable (refresh rate is the biggest lever for most people), check <a href="/average-reaction-time.html">typical score ranges</a>, or try the <a href="/auditory-reaction-time.html">auditory test</a>, where the display chain drops out entirely.</p>
+<script>
+const $=id=>document.getElementById(id);
+$('calc').onclick=()=>{const see=500/+$('hz').value,send=500/+$('poll').value,extra=Math.max(0,+$('extra').value||0),total=see+send+extra;
+ $('see').textContent=see.toFixed(1)+' ms';$('send').textContent=send.toFixed(1)+' ms';$('total').textContent=total.toFixed(1)+' ms';
+ $('verdict').textContent=total<8?'A tight setup — your score is mostly you.':total<20?'Typical desktop territory. Upgrading refresh rate is the cheapest gain.':'Your device is taxing every score heavily. A TV or 60Hz panel plus Bluetooth input can explain a "slow" result on its own.'};
+</script><nav><a href="/">Reaction test</a><a href="/average-reaction-time.html">Average reaction time</a><a href="/reaction-time-by-age.html">Reaction time by age</a><a href="/choice-reaction-time.html">Choice reaction test</a><a href="/auditory-reaction-time.html">Auditory reaction test</a><a href="/input-lag-vs-reaction-time.html">Input lag vs reaction time</a><a href="/improve-reaction-time.html">Improve your time</a><a href="/how-to-play.html">How to play</a><a href="/faq.html">FAQ</a></nav></main></body></html>

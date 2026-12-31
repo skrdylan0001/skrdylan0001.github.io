@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auditory Reaction Time Test — React to the Beep</title><meta name="description" content="A playable auditory reaction time test: wait for the beep, then tap as fast as you can. Five rounds with an average, plus why hearing usually beats seeing.">
+<link rel="canonical" href="https://skrdylan0001.github.io/auditory-reaction-time.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Auditory Reaction Time Test","applicationCategory":"Game","operatingSystem":"Web browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:#101418;color:#eef2f5;line-height:1.55}
+main{max-width:720px;margin:0 auto;padding:28px 18px 48px}h1{font-size:2rem;margin:.2em 0}.lede{color:#b9c6d2}
+#pad{min-height:300px;border-radius:18px;background:#3a4652;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;font-size:1.6rem;font-weight:650;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;text-align:center;padding:20px}
+#pad small{font-size:.95rem;font-weight:400;color:#dbe5ee}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat{background:#1a222b;border:1px solid #2a3642;border-radius:12px;padding:12px;text-align:center}.stat b{display:block;font-size:1.25rem}
+button{background:#2f81f7;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:1rem;cursor:pointer}
+nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:28px;padding-top:18px;border-top:1px solid #2a3642}nav a{color:#8ab4ff}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #2a3642;padding:9px 11px;text-align:left}th{background:#1a222b}
+.note{background:#1a222b;border-left:4px solid #2f81f7;padding:12px 14px;border-radius:8px}</style></head>
+<body><main><h1>Auditory Reaction Time Test</h1>
+<p class="lede">No green panel this time — wait for the beep, then tap or press Space. Five rounds. Sound on, and wired headphones if you have them: Bluetooth audio can add tens of milliseconds before the beep even reaches your ears.</p>
+<div id="pad" role="button" tabindex="0" aria-label="Auditory reaction test panel">Tap to start<small>Round 1 of 5 · tap only after you hear the beep</small></div>
+<div class="stats"><div class="stat"><span>Last</span><b id="last">—</b></div><div class="stat"><span>Average</span><b id="avg">—</b></div><div class="stat"><span>Best</span><b id="best">—</b></div></div>
+<p id="result" aria-live="polite"></p>
+<button id="share" hidden>Copy my result</button>
+<h2>Why hearing usually beats seeing</h2>
+<p>The auditory pathway to the brain is shorter and faster than the visual one: sound is transduced almost immediately, while the retina needs tens of milliseconds to convert light into a neural signal. In laboratory simple-reaction tasks, typical averages are roughly 140–160&nbsp;ms for sound versus 180–200&nbsp;ms for light — a gap of about 30–50&nbsp;ms. Your browser numbers will sit higher than lab numbers because the whole device chain adds delay, but if you run the <a href="/">visual test</a> and this test back to back on the same device, the auditory average should still come out lower. If it does not, suspect your audio path first — Bluetooth delay is the usual culprit.</p>
+<table><tr><th>Stimulus</th><th>Typical lab average</th><th>What adds delay in a browser</th></tr>
+<tr><td>Sound (this page)</td><td>~140–160 ms</td><td>Audio output buffer, Bluetooth codec delay</td></tr>
+<tr><td>Light (<a href="/">visual test</a>)</td><td>~180–200 ms</td><td>Display refresh wait, panel response</td></tr>
+<tr><td>Touch / vibration</td><td>~150–180 ms</td><td>Motor spin-up, rarely used in browsers</td></tr></table>
+<p class="note">This is why sprinters react to a starting gun, not a starting light — and why a false start is defined as reacting in under 100&nbsp;ms: faster than that is anticipation, not reaction. The same logic applies here: a sub-100&nbsp;ms tap means you guessed the beep.</p>
+<p>Compare with <a href="/average-reaction-time.html">typical visual ranges</a>, try the harder <a href="/choice-reaction-time.html">4-choice test</a>, or read how <a href="/input-lag-vs-reaction-time.html">device input lag</a> inflates every score on this site.</p>
+<script>
+const pad=document.getElementById('pad'),last=document.getElementById('last'),avg=document.getElementById('avg'),bestEl=document.getElementById('best'),res=document.getElementById('result'),share=document.getElementById('share');
+let state='idle',t0=0,timer=null,scores=[],ctx=null;
+const fmt=v=>v?Math.round(v)+' ms':'—';
+function beep(){ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();
+ const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=0.25;
+ o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.25)}
+function show(main,sub,bg){pad.innerHTML=main+(sub?'<small>'+sub+'</small>':'');pad.style.background=bg}
+function start(){state='waiting';show('Wait for the beep…','Round '+(scores.length+1)+' of 5','#b03a2e');
+ timer=setTimeout(()=>{beep();state='ready';t0=performance.now();show('Tap!','','#1e8449')},900+Math.random()*2600)}
+function finish(){const a=scores.reduce((x,y)=>x+y,0)/scores.length;state='done';
+ show('Average '+Math.round(a)+' ms','Tap to run another five rounds','#3a4652');
+ res.textContent='Rounds: '+scores.map(s=>Math.round(s)).join(', ')+' ms. Now run the visual test on the same device — the gap between the two averages is your hearing advantage.';
+ share.hidden=false;share.onclick=()=>navigator.clipboard&&navigator.clipboard.writeText('My auditory reaction time average: '+Math.round(a)+' ms over 5 rounds. Try it: https://skrdylan0001.github.io/auditory-reaction-time.html').then(()=>share.textContent='Copied')}
+function act(){if(state==='idle'||state==='done'){scores=[];avg.textContent='—';bestEl.textContent='—';res.textContent='';share.hidden=true;start()}
+ else if(state==='waiting'){clearTimeout(timer);state='idle';show('Too soon','Tap to restart this round','#3a4652')}
+ else if(state==='ready'){const ms=performance.now()-t0;scores.push(ms);last.textContent=fmt(ms);
+  avg.textContent=fmt(scores.reduce((x,y)=>x+y,0)/scores.length);bestEl.textContent=fmt(Math.min(...scores));
+  if(scores.length>=5)finish();else{state='idle';show(Math.round(ms)+' ms','Tap for round '+(scores.length+1)+' of 5','#3a4652')}}}
+pad.addEventListener('pointerdown',e=>{e.preventDefault();act()});
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();act()}});
+</script><nav><a href="/">Reaction test</a><a href="/average-reaction-time.html">Average reaction time</a><a href="/reaction-time-by-age.html">Reaction time by age</a><a href="/choice-reaction-time.html">Choice reaction test</a><a href="/auditory-reaction-time.html">Auditory reaction test</a><a href="/input-lag-vs-reaction-time.html">Input lag vs reaction time</a><a href="/improve-reaction-time.html">Improve your time</a><a href="/how-to-play.html">How to play</a><a href="/faq.html">FAQ</a></nav></main></body></html>
