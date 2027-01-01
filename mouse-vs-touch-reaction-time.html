@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mouse vs Touch Reaction Time — Run Your Own A/B Test</title><meta name="description" content="Touchscreens usually score slower than mice, but by how much on your devices? A same-person A/B protocol with a trial logger that computes your real mouse-vs-touch gap.">
+<link rel="canonical" href="https://skrdylan0001.github.io/mouse-vs-touch-reaction-time.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Mouse vs Touch Reaction Time","author":{"@type":"Organization","name":"Reaction Tap"}}</script>
+<style>body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:#101418;color:#eef2f5;line-height:1.55}
+main{max-width:720px;margin:0 auto;padding:28px 18px 48px}h1{font-size:2rem;margin:.2em 0}.lede{color:#b9c6d2}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat{background:#1a222b;border:1px solid #2a3642;border-radius:12px;padding:12px;text-align:center}.stat b{display:block;font-size:1.25rem}
+button{background:#2f81f7;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:1rem;cursor:pointer}
+textarea{background:#1a222b;color:#eef2f5;border:1px solid #2a3642;border-radius:8px;padding:8px;font-size:1rem;width:100%;box-sizing:border-box}
+label{display:block;margin:12px 0 4px}
+nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:28px;padding-top:18px;border-top:1px solid #2a3642}nav a{color:#8ab4ff}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #2a3642;padding:9px 11px;text-align:left}th{background:#1a222b}
+.note{background:#1a222b;border-left:4px solid #2f81f7;padding:12px 14px;border-radius:8px}</style></head>
+<body><main><h1>Mouse vs Touch Reaction Time</h1>
+<p class="lede">Most people score 20–60&nbsp;ms slower tapping a phone than clicking a mouse — but that gap mixes three things: touch-controller filtering, lower display refresh, and your finger travelling further than a mouse switch. Published averages will not tell you your gap. A ten-minute A/B test on your own devices will.</p>
+<h2>Why touch usually loses</h2>
+<table><tr><th>Stage</th><th>Mouse (1000Hz, 144Hz)</th><th>Phone touchscreen (60–120Hz)</th></tr>
+<tr><td>See the signal (avg wait)</td><td>~3.5 ms</td><td>~4–8 ms</td></tr>
+<tr><td>Input reporting</td><td>~0.5 ms polling wait</td><td>Touch scan + palm/noise filtering, often 10–30 ms</td></tr>
+<tr><td>Physical travel</td><td>Switch actuation &lt;1 mm, finger already resting</td><td>Finger lifts and lands; contact patch must register</td></tr></table>
+<p>High-refresh phones (120Hz) with fast touch sampling narrow the gap; a Bluetooth mouse on a 60Hz laptop can lose to a good phone. That is why you measure instead of assuming — see the <a href="/input-lag-vs-reaction-time.html">full lag breakdown</a>.</p>
+<h2>The A/B protocol (same person, both devices)</h2>
+<ol>
+<li>Run the <a href="/">reaction test</a> on device A: 3 warm-up rounds, then record 10 trial times (use single rounds, not just the 5-round average).</li>
+<li>Rest one minute. Repeat on device B. Alternate A-B-A-B if you have time — fatigue and learning both bias a single block.</li>
+<li>Same posture, same time of day, notifications off. Discard trials where you anticipated (under ~120&nbsp;ms) or were distracted.</li>
+<li>Paste both lists below (comma or space separated, in ms).</li>
+</ol>
+<label>Mouse trials (ms)<textarea id="mouse" rows="2" placeholder="212, 198, 225, 205, 219"></textarea></label>
+<label>Touch trials (ms)<textarea id="touch" rows="2" placeholder="248, 261, 239, 255, 244"></textarea></label>
+<p><button id="calc">Compare</button></p>
+<div class="stats"><div class="stat"><span>Mouse median</span><b id="mm">—</b></div><div class="stat"><span>Touch median</span><b id="tm">—</b></div><div class="stat"><span>Your gap</span><b id="gap">—</b></div></div>
+<p id="verdict" aria-live="polite"></p>
+<p class="note">Median, not mean: one distracted 400&nbsp;ms trial should not decide the comparison. With 10 trials per side, a gap above ~15&nbsp;ms is usually real; under that, run another alternating block before concluding.</p>
+<p>Comparing scores with friends? Only compare same-input scores, or apply each person's measured gap. Check <a href="/average-reaction-time.html">typical ranges</a> and the <a href="/reaction-time-for-gamers.html">gamer frame budget</a> for what the gap costs in game.</p>
+<script>
+const $=id=>document.getElementById(id);
+const parse=s=>s.split(/[^0-9.]+/).map(Number).filter(x=>x>=80&&x<=1000).sort((a,b)=>a-b);
+const med=a=>a.length?(a.length%2?a[(a.length-1)/2]:(a[a.length/2-1]+a[a.length/2])/2):NaN;
+$('calc').onclick=()=>{const m=parse($('mouse').value),t=parse($('touch').value);
+ if(m.length<3||t.length<3){$('verdict').textContent='Enter at least 3 valid trials per side (80–1000 ms).';return;}
+ const mm=med(m),tm=med(t),g=tm-mm;
+ $('mm').textContent=Math.round(mm)+' ms';$('tm').textContent=Math.round(tm)+' ms';$('gap').textContent=(g>=0?'+':'')+Math.round(g)+' ms';
+ $('verdict').textContent=Math.abs(g)<15?'Within noise for this sample size — run another alternating block.':g>0?'Touch costs you about '+Math.round(g)+' ms on these devices. That is device chain, not slower reflexes.':'Your touch setup beats your mouse setup — check mouse polling/Bluetooth and display refresh before blaming your hand.'};
+</script><nav><a href="/">Reaction test</a><a href="/average-reaction-time.html">Average reaction time</a><a href="/reaction-time-by-age.html">Reaction time by age</a><a href="/choice-reaction-time.html">Choice reaction test</a><a href="/auditory-reaction-time.html">Auditory reaction test</a><a href="/input-lag-vs-reaction-time.html">Input lag vs reaction time</a><a href="/reaction-time-for-gamers.html">Reaction time for gamers</a><a href="/mouse-vs-touch-reaction-time.html">Mouse vs touch</a><a href="/improve-reaction-time.html">Improve your time</a><a href="/how-to-play.html">How to play</a><a href="/faq.html">FAQ</a></nav></main></body></html>

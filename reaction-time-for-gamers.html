@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reaction Time for Gamers — Frame Budgets, Not Just Milliseconds</title><meta name="description" content="In FPS games your reaction time is spent in frames. See how many frames a 180–300ms reaction costs at 60–360 FPS, and which settings actually buy frames back.">
+<link rel="canonical" href="https://skrdylan0001.github.io/reaction-time-for-gamers.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Reaction Time for Gamers","author":{"@type":"Organization","name":"Reaction Tap"}}</script>
+<style>body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:#101418;color:#eef2f5;line-height:1.55}
+main{max-width:720px;margin:0 auto;padding:28px 18px 48px}h1{font-size:2rem;margin:.2em 0}.lede{color:#b9c6d2}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat{background:#1a222b;border:1px solid #2a3642;border-radius:12px;padding:12px;text-align:center}.stat b{display:block;font-size:1.25rem}
+button{background:#2f81f7;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:1rem;cursor:pointer}
+select,input{background:#1a222b;color:#eef2f5;border:1px solid #2a3642;border-radius:8px;padding:8px;font-size:1rem}
+label{display:block;margin:12px 0 4px}
+nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:28px;padding-top:18px;border-top:1px solid #2a3642}nav a{color:#8ab4ff}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #2a3642;padding:9px 11px;text-align:left}th{background:#1a222b}
+.note{background:#1a222b;border-left:4px solid #2f81f7;padding:12px 14px;border-radius:8px}</style></head>
+<body><main><h1>Reaction Time for Gamers</h1>
+<p class="lede">A simple reaction test measures one thing: see signal, click. A gunfight adds target identification, aim movement, and a frame pipeline that only shows you the world in slices. The useful gaming question is not "is 200&nbsp;ms good?" but "how many frames does my reaction spend, and which settings buy frames back?"</p>
+<h2>Your reaction, counted in frames</h2>
+<p>At 60 FPS each frame lasts 16.7&nbsp;ms, so a 240&nbsp;ms reaction spans about 14 frames. At 240 FPS the same brain spans about 58 frames — you are not faster, but you see the enemy up to a frame earlier and your click lands in a fresher world state. Enter your score from the <a href="/">reaction test</a>:</p>
+<label>Your average reaction <input id="ms" type="number" value="230" min="80" max="600"> ms</label>
+<label>Game frame rate <select id="fps"><option>60</option><option>120</option><option selected>144</option><option>165</option><option>240</option><option>360</option></select> FPS</label>
+<p><button id="calc">Convert to frames</button></p>
+<div class="stats"><div class="stat"><span>Frame time</span><b id="ft">—</b></div><div class="stat"><span>Frames spent reacting</span><b id="fr">—</b></div><div class="stat"><span>1 frame of settings gain</span><b id="one">—</b></div></div>
+<p id="verdict" aria-live="polite"></p>
+<h2>Settings that buy frames back (ranked by typical gain)</h2>
+<table><tr><th>Change</th><th>Typical gain</th><th>Why</th></tr>
+<tr><td>60Hz → 144Hz+ display (and set it in OS)</td><td>~5–8 ms seen earlier</td><td>Signal waits half a refresh interval on average; see <a href="/input-lag-vs-reaction-time.html">input lag breakdown</a></td></tr>
+<tr><td>TV → gaming monitor / game mode</td><td>20–50 ms</td><td>TV image processing is the single biggest hidden tax</td></tr>
+<tr><td>V-Sync off / low-latency mode on</td><td>1–3 frames</td><td>Queued frames delay both seeing and clicking</td></tr>
+<tr><td>Bluetooth mouse → wired / 2.4GHz 1000Hz</td><td>4–12 ms</td><td>125Hz polling plus radio retries; wired 1000Hz averages 0.5 ms wait</td></tr>
+<tr><td>FPS cap just below refresh (with VRR)</td><td>~1 frame stability</td><td>Avoids the V-Sync queue engaging at the cap</td></tr></table>
+<p class="note">What does not buy frames: 8000Hz polling over 1000Hz saves about 0.44&nbsp;ms on average — real, but smaller than one frame at any refresh rate and easily eaten by CPU cost in some titles. Spend on refresh rate and display processing first.</p>
+<h2>Simple vs in-game reaction</h2>
+<p>Expect in-game "time to first shot" to run 100–250&nbsp;ms above your simple score: you must identify friend-or-foe and move the crosshair, which is choice reaction plus motor time. Train the parts separately — <a href="/choice-reaction-time.html">choice reaction test</a> for identification speed, aim trainers for movement — and use the simple test only to track your raw baseline and hardware changes.</p>
+<script>
+const $=id=>document.getElementById(id);
+$('calc').onclick=()=>{const ms=Math.max(80,+$('ms').value||230),fps=+$('fps').value,ft=1000/fps;
+ $('ft').textContent=ft.toFixed(1)+' ms';$('fr').textContent=(ms/ft).toFixed(1)+' frames';$('one').textContent=ft.toFixed(1)+' ms';
+ $('verdict').textContent=ms<190?'Fast raw baseline. Your bottleneck in game is identification and aim, not the click.':ms<260?'Typical gamer baseline. Hardware and settings gains are cheaper than the next 20 ms of training.':'Before training, check the chain: a 60Hz TV plus Bluetooth mouse can add 40+ ms that looks exactly like slow reactions.'};
+</script><nav><a href="/">Reaction test</a><a href="/average-reaction-time.html">Average reaction time</a><a href="/reaction-time-by-age.html">Reaction time by age</a><a href="/choice-reaction-time.html">Choice reaction test</a><a href="/auditory-reaction-time.html">Auditory reaction test</a><a href="/input-lag-vs-reaction-time.html">Input lag vs reaction time</a><a href="/reaction-time-for-gamers.html">Reaction time for gamers</a><a href="/mouse-vs-touch-reaction-time.html">Mouse vs touch</a><a href="/improve-reaction-time.html">Improve your time</a><a href="/how-to-play.html">How to play</a><a href="/faq.html">FAQ</a></nav></main></body></html>
