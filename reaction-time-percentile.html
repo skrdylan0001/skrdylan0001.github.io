@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reaction Time Percentile Calculator — Where Do You Rank?</title><meta name="description" content="Enter your reaction time in ms and estimate what percentage of adults you are faster than, with device-lag adjustment and the model assumptions stated openly.">
+<link rel="canonical" href="https://skrdylan0001.github.io/reaction-time-percentile.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Reaction Time Percentile Calculator","author":{"@type":"Organization","name":"Reaction Tap"}}</script>
+<style>body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:#101418;color:#eef2f5;line-height:1.55}
+main{max-width:720px;margin:0 auto;padding:28px 18px 48px}h1{font-size:2rem;margin:.2em 0}.lede{color:#b9c6d2}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat{background:#1a222b;border:1px solid #2a3642;border-radius:12px;padding:12px;text-align:center}.stat b{display:block;font-size:1.25rem}
+button{background:#2f81f7;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:1rem;cursor:pointer}
+input,select{background:#1a222b;color:#eef2f5;border:1px solid #2a3642;border-radius:8px;padding:8px;font-size:1rem}
+label{display:block;margin:12px 0 4px}
+nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:28px;padding-top:18px;border-top:1px solid #2a3642}nav a{color:#8ab4ff}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #2a3642;padding:9px 11px;text-align:left}th{background:#1a222b}
+.note{background:#1a222b;border-left:4px solid #2f81f7;padding:12px 14px;border-radius:8px}
+.lights{display:flex;gap:10px;margin:18px 0}.light{width:44px;height:44px;border-radius:50%;background:#2a3642;border:2px solid #3a4a5a}.light.on{background:#e5484d;border-color:#ff8a8e}</style></head>
+<body><main><h1>Reaction Time Percentile Calculator</h1>
+<p class="lede">A single number like 240&nbsp;ms means little until you know where it sits in the distribution. Enter your average from the <a href="/">5-round test</a> and this calculator estimates what share of adults you are faster than — with the model assumptions stated in the open, because no official population norm for browser tests exists.</p>
+<label>Your average reaction time (ms) <input id="ms" type="number" min="80" max="1000" value="250"></label>
+<label>Input device <select id="dev"><option value="0">Wired mouse, 120Hz+ display</option><option value="15">Wired mouse, 60Hz display (+15 ms chain)</option><option value="40">Phone touchscreen (+40 ms chain)</option></select></label>
+<p><button id="calc">Estimate my percentile</button></p>
+<div class="stats"><div class="stat"><span>Adjusted time</span><b id="adj">—</b></div><div class="stat"><span>Faster than</span><b id="pct">—</b></div><div class="stat"><span>Band</span><b id="band">—</b></div></div>
+<p id="verdict" aria-live="polite"></p>
+<h2>The model, stated plainly</h2>
+<p>Reaction times are right-skewed: a hard floor near 150&nbsp;ms, a long slow tail. We model adult simple visual reaction (mouse click, alert, practised a few rounds) as log-normal with median 255&nbsp;ms and log-SD 0.22. That puts the middle half of adults roughly between 220 and 295&nbsp;ms, consistent with the ranges on our <a href="/average-reaction-time.html">average reaction time</a> page. It is an estimate for orientation, not a clinical norm and not measured from this site's visitors.</p>
+<table><tr><th>Percentile (faster than)</th><th>Approx. time</th><th>Who tends to land here</th></tr>
+<tr><td>99th</td><td>~155 ms</td><td>Elite sprint/FPS territory, usually best-of-many not average</td></tr>
+<tr><td>90th</td><td>~193 ms</td><td>Fast gamers, young athletes</td></tr>
+<tr><td>75th</td><td>~220 ms</td><td>Above-average, practised</td></tr>
+<tr><td>50th</td><td>~255 ms</td><td>Typical adult median</td></tr>
+<tr><td>25th</td><td>~295 ms</td><td>Slower half — often device lag or fatigue</td></tr>
+<tr><td>10th</td><td>~337 ms</td><td>Check sleep, distractions, and hardware first</td></tr></table>
+<p class="note">Three things move your percentile more than talent: device chain (see <a href="/mouse-vs-touch-reaction-time.html">mouse vs touch</a> and <a href="/input-lag-vs-reaction-time.html">input lag</a>), age (see <a href="/reaction-time-by-age.html">by-age benchmarks</a>), and whether you report your best trial or your average. Percentiles here assume an average of at least 5 trials; a single best trial typically flatters you by 20–40&nbsp;ms.</p>
+<p>Below the median? The <a href="/improve-reaction-time.html">one-week plan</a> separates the trainable part (anticipation, setup, alertness) from the part that is mostly hardware.</p>
+<script>
+const $=id=>document.getElementById(id);
+function normCdf(z){const t=1/(1+0.2316419*Math.abs(z));const poly=t*(0.319381530+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));const p=1-Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)*poly;return z>=0?p:1-p;}
+$('calc').onclick=()=>{const raw=Number($('ms').value),chain=Number($('dev').value);
+ if(!(raw>=80&&raw<=1000)){$('verdict').textContent='Enter a time between 80 and 1000 ms.';return;}
+ const adj=Math.max(100,raw-chain);const z=(Math.log(adj)-Math.log(255))/0.22;const faster=(1-normCdf(z))*100;
+ $('adj').textContent=Math.round(adj)+' ms';$('pct').textContent=faster.toFixed(0)+'%';
+ const band=faster>=90?'Elite':faster>=75?'Fast':faster>=40?'Typical':faster>=15?'Below median':'Slow tail';
+ $('band').textContent=band;
+ $('verdict').textContent='At '+Math.round(adj)+' ms (device-adjusted), the model puts you faster than about '+faster.toFixed(0)+'% of adults. '+(chain?'Your raw score included roughly '+chain+' ms of device chain — on a wired mouse and fast display you would likely score near the adjusted figure.':'Retest on another day before treating this as fixed; day-to-day swings of 15-30 ms are normal.');};
+</script>
+<nav><a href="/">Reaction test</a><a href="/average-reaction-time.html">Average reaction time</a><a href="/reaction-time-by-age.html">Reaction time by age</a><a href="/reaction-time-percentile.html">Reaction time percentile</a><a href="/choice-reaction-time.html">Choice reaction test</a><a href="/auditory-reaction-time.html">Auditory reaction test</a><a href="/input-lag-vs-reaction-time.html">Input lag vs reaction time</a><a href="/reaction-time-for-gamers.html">Reaction time for gamers</a><a href="/mouse-vs-touch-reaction-time.html">Mouse vs touch</a><a href="/f1-reaction-time.html">F1 reaction time</a><a href="/improve-reaction-time.html">Improve your time</a><a href="/how-to-play.html">How to play</a><a href="/faq.html">FAQ</a></nav></main></body></html>

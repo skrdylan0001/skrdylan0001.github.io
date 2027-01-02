@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1 Reaction Time — Start Lights Test and the 0.1s Rule</title><meta name="description" content="Play the F1 start-light sequence, learn why sub-0.10s starts count as anticipation, and see how much track position each 0.05s of reaction is worth.">
+<link rel="canonical" href="https://skrdylan0001.github.io/f1-reaction-time.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"F1 Reaction Time","author":{"@type":"Organization","name":"Reaction Tap"}}</script>
+<style>body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:#101418;color:#eef2f5;line-height:1.55}
+main{max-width:720px;margin:0 auto;padding:28px 18px 48px}h1{font-size:2rem;margin:.2em 0}.lede{color:#b9c6d2}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat{background:#1a222b;border:1px solid #2a3642;border-radius:12px;padding:12px;text-align:center}.stat b{display:block;font-size:1.25rem}
+button{background:#2f81f7;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:1rem;cursor:pointer}
+input,select{background:#1a222b;color:#eef2f5;border:1px solid #2a3642;border-radius:8px;padding:8px;font-size:1rem}
+label{display:block;margin:12px 0 4px}
+nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:28px;padding-top:18px;border-top:1px solid #2a3642}nav a{color:#8ab4ff}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #2a3642;padding:9px 11px;text-align:left}th{background:#1a222b}
+.note{background:#1a222b;border-left:4px solid #2f81f7;padding:12px 14px;border-radius:8px}
+.lights{display:flex;gap:10px;margin:18px 0}.light{width:44px;height:44px;border-radius:50%;background:#2a3642;border:2px solid #3a4a5a}.light.on{background:#e5484d;border-color:#ff8a8e}</style></head>
+<body><main><h1>F1 Reaction Time: The Start Lights, Explained and Playable</h1>
+<p class="lede">A Formula 1 start is not a reaction test with a green light. Five red lights come on one per second, then go out after a random hold — and drivers react to the lights <em>going out</em>, with the clutch already at the bite point. Typical F1 start reactions are around 0.20–0.30&nbsp;s from lights-out to the car moving, and anything under 0.10&nbsp;s is treated as anticipation, not reaction.</p>
+<h2>Try the start sequence</h2>
+<p>Press start, wait for all five lights, and click (or tap) the instant they go out. Clicking early is a jump start.</p>
+<div class="lights" id="lights"><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div></div>
+<p><button id="go">Start sequence</button></p>
+<div class="stats"><div class="stat"><span>Your start</span><b id="res">—</b></div><div class="stat"><span>Best</span><b id="best">—</b></div><div class="stat"><span>Jump starts</span><b id="jumps">0</b></div></div>
+<p id="verdict" aria-live="polite"></p>
+<h2>Why 0.1 seconds is the floor</h2>
+<p>Human visual reaction has a physiological floor: signal from retina to brain to muscle takes roughly 120–150&nbsp;ms even in elite athletes, and a clutch release adds its own travel. That is why start systems in F1 (and athletics) treat sub-0.10&nbsp;s movement as a false start — the driver must have guessed. Guessing is a losing bet: the random hold after the fifth light varies by seconds, so an early guess is far more likely to be caught than to gain a place.</p>
+<table><tr><th>Start reaction</th><th>Reading</th><th>Distance the car beside you gains*</th></tr>
+<tr><td>0.15 s</td><td>Exceptional / borderline anticipation</td><td>—</td></tr>
+<tr><td>0.20 s</td><td>Excellent F1 start</td><td>~1.4 m vs a 0.30 s start</td></tr>
+<tr><td>0.25 s</td><td>Solid, typical front-running start</td><td>~0.7 m vs a 0.30 s start</td></tr>
+<tr><td>0.30 s</td><td>Average; places can change</td><td>baseline</td></tr>
+<tr><td>0.40 s+</td><td>Poor start or clutch problem</td><td>loses ~1.4 m+ before turn 1</td></tr></table>
+<p>*Rough figure: an F1 car accelerating from rest covers about 14&nbsp;m in its first second, so each 0.05&nbsp;s of reaction is worth roughly 0.7&nbsp;m of track position in the opening metres — often the difference between holding a line into turn 1 and yielding it.</p>
+<p class="note">Your browser score will run slower than a driver's: display refresh, mouse polling and click travel add 15–50&nbsp;ms that a clutch paddle does not have. See <a href="/input-lag-vs-reaction-time.html">input lag vs reaction time</a> for the breakdown, and <a href="/reaction-time-percentile.html">the percentile calculator</a> for where your ordinary <a href="/">reaction test</a> average sits.</p>
+<p>Drivers train the start as a procedure — revs held, clutch bite memorised, eyes fixed — so the only variable left is the lights. That is the same trick as the <a href="/improve-reaction-time.html">improvement plan</a>: remove every decision except one, and reaction gets faster without reflexes changing at all.</p>
+<script>
+const $=id=>document.getElementById(id);const lights=[...document.querySelectorAll('.light')];
+let state='idle',t0=0,timers=[],best=null,jumps=0;
+function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+$('go').onclick=()=>{clearTimers();lights.forEach(l=>l.classList.remove('on'));state='arming';$('res').textContent='…';$('verdict').textContent='Watch the lights…';
+ for(let i=0;i<5;i++)timers.push(setTimeout(()=>lights[i].classList.add('on'),600+i*1000));
+ const hold=600+4000+400+Math.random()*2600;
+ timers.push(setTimeout(()=>{lights.forEach(l=>l.classList.remove('on'));state='out';t0=performance.now();},hold));};
+document.addEventListener('pointerdown',e=>{if(e.target.id==='go')return;
+ if(state==='arming'){clearTimers();state='idle';jumps++;$('jumps').textContent=jumps;$('res').textContent='Jump!';$('verdict').textContent='Jump start — you moved before lights-out. In F1 that is a penalty, not a gain. The random hold punishes guessing.';}
+ else if(state==='out'){const ms=Math.round(performance.now()-t0);state='idle';$('res').textContent=(ms/1000).toFixed(3)+' s';
+  if(best===null||ms<best){best=ms;$('best').textContent=(best/1000).toFixed(3)+' s';}
+  $('verdict').textContent=ms<100?'Under 0.10 s — that would be flagged as anticipation.':ms<200?'Elite territory, even before subtracting your device lag.':ms<300?'A genuine F1-grade start reaction, browser lag included.':ms<400?'Respectable — a typical F1 start is 0.20-0.30 s, and your screen+mouse add lag a clutch paddle does not.':'Slow off the line. Fix your eyes on the lights, not the button, and retry.';}});
+</script>
+<nav><a href="/">Reaction test</a><a href="/average-reaction-time.html">Average reaction time</a><a href="/reaction-time-by-age.html">Reaction time by age</a><a href="/reaction-time-percentile.html">Reaction time percentile</a><a href="/choice-reaction-time.html">Choice reaction test</a><a href="/auditory-reaction-time.html">Auditory reaction test</a><a href="/input-lag-vs-reaction-time.html">Input lag vs reaction time</a><a href="/reaction-time-for-gamers.html">Reaction time for gamers</a><a href="/mouse-vs-touch-reaction-time.html">Mouse vs touch</a><a href="/f1-reaction-time.html">F1 reaction time</a><a href="/improve-reaction-time.html">Improve your time</a><a href="/how-to-play.html">How to play</a><a href="/faq.html">FAQ</a></nav></main></body></html>
